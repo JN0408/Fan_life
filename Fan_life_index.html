@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnlYi — Fan Life Management</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        macaronPink: '#FFB5A7',
+                        macaronPeach: '#FFCAD4',
+                        macaronYellow: '#FFE5EC',
+                        macaronPurple: '#D8B4FE',
+                        macaronBlue: '#B5E2FA',
+                        macaronGreen: '#C1FBA4',
+                        brandPink: '#FF70A6',
+                        brandPurple: '#9D4EDD',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #fff1f2 0%, #f3e8ff 50%, #e0f2fe 100%);
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f472b6;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 text-slate-700">
+
+    <!-- Phone Frame Container -->
+    <div class="w-full sm:max-w-[420px] h-screen sm:h-[860px] bg-slate-50 sm:rounded-[48px] sm:shadow-2xl overflow-hidden flex flex-col relative border-0 sm:border-8 sm:border-slate-800">
+        
+        <!-- Phone Status Bar -->
+        <div class="bg-white/90 backdrop-blur-md px-6 py-3 flex justify-between items-center z-30 shrink-0 border-b border-pink-100">
+            <span class="text-xs font-bold text-slate-600" id="current-time">9:41</span>
+            <div class="w-24 h-4 bg-slate-800 rounded-full mx-auto absolute left-1/2 transform -translate-x-1/2 top-2 hidden sm:block"></div>
+            <div class="flex items-center space-x-2 text-xs text-slate-600">
+                <button id="lock-btn" class="p-1.5 rounded-full hover:bg-pink-50 transition text-brandPink" title="Privacy Lock">
+                    <i class="fa-solid fa-lock" id="lock-icon"></i>
+                </button>
+                <i class="fa-solid signal"></i>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-full text-emerald-500"></i>
+            </div>
+        </div>
+
+        <!-- Privacy Lock Modal Overlay -->
+        <div id="pin-modal" class="absolute inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-6 hidden">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-xs shadow-2xl text-center transform transition-all border border-pink-100">
+                <div class="w-16 h-16 bg-pink-100 text-brandPink rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-shield-heart"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-1">Privacy Locked</h3>
+                <p class="text-xs text-slate-400 mb-6">Enter PIN (Default: 1234) to access your secure fan sanctuary.</p>
+                
+                <div class="flex justify-center space-x-3 mb-6">
+                    <div class="w-4 h-4 rounded-full border-2 border-brandPink pin-dot" data-index="0"></div>
+                    <div class="w-4 h-4 rounded-full border-2 border-slate-300 pin-dot" data-index="1"></div>
+                    <div class="w-4 h-4 rounded-full border-2 border-slate-300 pin-dot" data-index="2"></div>
+                    <div class="w-4 h-4 rounded-full border-2 border-slate-300 pin-dot" data-index="3"></div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <button onclick="pressPin('1')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">1</button>
+                    <button onclick="pressPin('2')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">2</button>
+                    <button onclick="pressPin('3')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">3</button>
+                    <button onclick="pressPin('4')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">4</button>
+                    <button onclick="pressPin('5')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">5</button>
+                    <button onclick="pressPin('6')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">6</button>
+                    <button onclick="pressPin('7')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">7</button>
+                    <button onclick="pressPin('8')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">8</button>
+                    <button onclick="pressPin('9')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">9</button>
+                    <button onclick="clearPin()" class="h-12 bg-red-50 text-red-500 rounded-2xl font-semibold text-xs hover:bg-red-100 transition flex items-center justify-center">Clear</button>
+                    <button onclick="pressPin('0')" class="h-12 bg-pink-50/50 rounded-2xl font-bold text-lg hover:bg-pink-100 transition active:scale-95">0</button>
+                    <button onclick="submitPin()" class="h-12 bg-brandPink text-white rounded-2xl font-semibold text-xs hover:bg-pink-600 transition flex items-center justify-center"><i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+                <p id="pin-error" class="text-xs text-red-500 font-medium h-4"></p>
+            </div>
+        </div>
+
+        <!-- Main Scrollable App Container -->
+        <main id="app-content" class="flex-1 overflow-y-auto pb-24 relative bg-gradient-to-b from-pink-50/60 via-purple-50/30 to-blue-50/40">
+            
+            <!-- TAB 1: HOME -->
+            <div id="tab-home" class="tab-pane p-5 space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-pink-600 bg-pink-100 px-3 py-1 rounded-full">Level 7 Starlight</span>
+                        <h1 class="text-2xl font-extrabold text-slate-800 mt-1">Hello, Fan! 🌸</h1>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brandPink to-purple-400 p-0.5 shadow-md">
+                        <img src="https://placehold.co/150x150/ffe4e6/ff70a6?text=YI" alt="Avatar" class="w-full h-full object-cover rounded-[14px]">
+                    </div>
+                </div>
+
+                <!-- Featured Countdown Card (Macaron Gradient) -->
+                <div class="relative bg-gradient-to-r from-pink-300 via-purple-300 to-blue-300 rounded-3xl p-6 text-slate-800 shadow-xl overflow-hidden border border-white/60">
+                    <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/20 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="bg-white/40 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase text-purple-900">Upcoming Milestone</span>
+                            <h2 class="text-xl font-extrabold mt-2 text-slate-900">Tokyo Dome Concert</h2>
+                            <p class="text-xs font-semibold text-slate-700">Oct 3, 2026 • Tokyo, Japan</p>
+                        </div>
+                        <div class="w-10 h-10 bg-white/40 backdrop-blur-md rounded-2xl flex items-center justify-center text-lg text-purple-800 shadow-sm">
+                            <i class="fa-solid fa-ticket"></i>
+                        </div>
+                    </div>
+
+                    <!-- Countdown Timers -->
+                    <div class="grid grid-cols-4 gap-2 text-center bg-white/40 backdrop-blur-md rounded-2xl p-3 border border-white/50 shadow-inner">
+                        <div>
+                            <span id="cd-days" class="text-xl font-black text-slate-900">00</span>
+                            <p class="text-[10px] uppercase font-bold text-slate-700">Days</p>
+                        </div>
+                        <div>
+                            <span id="cd-hours" class="text-xl font-black text-slate-900">00</span>
+                            <p class="text-[10px] uppercase font-bold text-slate-700">Hours</p>
+                        </div>
+                        <div>
+                            <span id="cd-mins" class="text-xl font-black text-slate-900">00</span>
+                            <p class="text-[10px] uppercase font-bold text-slate-700">Mins</p>
+                        </div>
+                        <div>
+                            <span id="cd-secs" class="text-xl font-black text-pink-700">00</span>
+                            <p class="text-[10px] uppercase font-bold text-slate-700">Secs</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-700 mb-3 flex items-center justify-between">
+                        <span>Fan Stats Overview</span>
+                        <span class="text-xs font-normal text-slate-400">Macaron Theme ✨</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-pink-100 flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-pink-100 text-brandPink flex items-center justify-center text-lg font-bold">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs text-slate-400">Events</h4>
+                                <p class="text-lg font-extrabold text-slate-800" id="stat-events-count">4</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100 flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-purple-100 text-brandPurple flex items-center justify-center text-lg font-bold">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs text-slate-400">Total Spent</h4>
+                                <p class="text-lg font-extrabold text-slate-800" id="stat-spent-sum">$420</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PLANNER -->
+            <div id="tab-planner" class="tab-pane p-5 space-y-5 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-800">Fan Planner 📅</h1>
+                        <p class="text-xs text-slate-400">Manage concerts and schedules</p>
+                    </div>
+                    <button onclick="openEventModal()" class="bg-brandPink text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-lg shadow-pink-300 hover:bg-pink-600 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Event</span>
+                    </button>
+                </div>
+
+                <div id="events-timeline" class="space-y-4 pt-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- TAB 3: MY LIFE -->
+            <div id="tab-mylife" class="tab-pane p-5 space-y-6 hidden">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-slate-800">My Fan Life 💖</h1>
+                    <p class="text-xs text-slate-400">Diary & spending tracker</p>
+                </div>
+
+                <div class="flex bg-pink-100/60 p-1 rounded-2xl">
+                    <button onclick="switchMyLifeSubTab('diary')" id="subtab-diary-btn" class="flex-1 py-2 text-xs font-bold rounded-xl bg-white text-slate-800 shadow-sm transition">Fan Diary</button>
+                    <button onclick="switchMyLifeSubTab('spending')" id="subtab-spending-btn" class="flex-1 py-2 text-xs font-bold rounded-xl text-slate-500 transition">Spending</button>
+                </div>
+
+                <!-- Diary Section -->
+                <div id="subtab-diary" class="space-y-4">
+                    <div class="bg-white p-4 rounded-3xl shadow-sm border border-pink-100 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-700 flex items-center space-x-2">
+                            <i class="fa-solid fa-book-open text-brandPink"></i>
+                            <span>New Diary Entry</span>
+                        </h3>
+                        <form id="diary-form" onsubmit="addDiaryEntry(event)" class="space-y-3">
+                            <input type="text" id="diary-title" placeholder="Entry Title..." required class="w-full bg-pink-50/40 border border-pink-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brandPink">
+                            <textarea id="diary-text" placeholder="Write down your precious memories..." rows="3" required class="w-full bg-pink-50/40 border border-pink-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brandPink resize-none"></textarea>
+                            <button type="submit" class="w-full bg-brandPink text-white py-2.5 rounded-xl text-xs font-bold hover:bg-pink-600 transition shadow-md shadow-pink-200">Save Memory</button>
+                        </form>
+                    </div>
+
+                    <div id="diary-list" class="space-y-3"></div>
+                </div>
+
+                <!-- Spending Tracker Section -->
+                <div id="subtab-spending" class="space-y-4 hidden">
+                    <div class="bg-gradient-to-r from-purple-300 to-pink-300 text-slate-900 p-5 rounded-3xl shadow-lg flex justify-between items-center border border-white/50">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider text-purple-900 font-bold">Total Fan Spending</span>
+                            <h2 class="text-3xl font-extrabold mt-1" id="total-spending-display">$0.00</h2>
+                        </div>
+                        <div class="w-12 h-12 bg-white/40 backdrop-blur-md rounded-2xl flex items-center justify-center text-xl text-purple-900 shadow-sm">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-3xl shadow-sm border border-purple-100 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-700 flex items-center space-x-2">
+                            <i class="fa-solid fa-receipt text-purple-500"></i>
+                            <span>Add Expense</span>
+                        </h3>
+                        <form id="expense-form" onsubmit="addExpenseItem(event)" class="space-y-3">
+                            <input type="text" id="expense-name" placeholder="Item Name (e.g. Lightstick)" required class="w-full bg-purple-50/40 border border-purple-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-purple-400">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" step="0.01" id="expense-amount" placeholder="Amount ($)" required class="w-full bg-purple-50/40 border border-purple-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-purple-400">
+                                <select id="expense-category" class="w-full bg-purple-50/40 border border-purple-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-purple-400">
+                                    <option value="Merch">Merch</option>
+                                    <option value="Tickets">Tickets</option>
+                                    <option value="Albums">Albums</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-purple-400 text-white py-2.5 rounded-xl text-xs font-bold hover:bg-purple-500 transition shadow-md shadow-purple-200">Add Expense</button>
+                        </form>
+                    </div>
+
+                    <div id="expense-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: ME (Profile) -->
+            <div id="tab-me" class="tab-pane p-5 space-y-6 hidden">
+                <div class="text-center pt-2">
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-pink-300 via-purple-300 to-blue-300 p-1 mx-auto shadow-lg mb-3">
+                        <img src="https://placehold.co/200x200/ffe4e6/ff70a6?text=YI" alt="Profile" class="w-full h-full object-cover rounded-full">
+                    </div>
+                    <h1 class="text-xl font-extrabold text-slate-800">Starlight_01</h1>
+                    <p class="text-xs text-brandPink font-semibold mt-0.5">VIP Fan Club Member • Macaron Edition</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-white p-3 rounded-2xl border border-pink-100 shadow-sm">
+                        <span class="text-lg font-extrabold text-slate-800" id="me-events-count">4</span>
+                        <p class="text-[10px] text-slate-400 uppercase font-medium">Events</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-pink-100 shadow-sm">
+                        <span class="text-lg font-extrabold text-slate-800" id="me-diary-count">2</span>
+                        <p class="text-[10px] text-slate-400 uppercase font-medium">Memories</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-pink-100 shadow-sm">
+                        <span class="text-lg font-extrabold text-slate-800" id="me-spent-count">$420</span>
+                        <p class="text-[10px] text-slate-400 uppercase font-medium">Invested</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-pink-100 space-y-2">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase px-2 mb-2">Sanctuary Settings</h3>
+                    <button onclick="toggleLockState()" class="w-full flex items-center justify-between p-3 rounded-2xl hover:bg-pink-50/50 transition">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-pink-100 text-brandPink flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-700">Privacy PIN Protection</span>
+                        </div>
+                        <span id="lock-status-badge" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Active</span>
+                    </button>
+                    <button onclick="resetAppData()" class="w-full flex items-center justify-between p-3 rounded-2xl hover:bg-red-50 transition text-red-500">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-xl bg-red-100 text-red-500 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </div>
+                            <span class="text-xs font-semibold">Reset Demo Data</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-red-300"></i>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Add Event Modal -->
+        <div id="event-modal" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-0 sm:p-6 hidden">
+            <div class="bg-white rounded-t-[36px] sm:rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-base font-bold text-slate-800">Add New Fan Event</h3>
+                    <button onclick="closeEventModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <form id="add-event-form" onsubmit="saveNewEvent(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Event Title</label>
+                        <input type="text" id="new-event-title" placeholder="e.g., World Tour Seoul" required class="w-full bg-pink-50/40 border border-pink-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brandPink">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Date</label>
+                            <input type="date" id="new-event-date" required class="w-full bg-pink-50/40 border border-pink-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brandPink">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Category</label>
+                            <select id="new-event-category" class="w-full bg-pink-50/40 border border-pink-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brandPink">
+                                <option value="Concert">Concert</option>
+                                <option value="Ticket Sale">Ticket Sale</option>
+                                <option value="Fan Meet">Fan Meet</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Location / Notes</label>
+                        <input type="text" id="new-event-location" placeholder="e.g., Tokyo Dome" required class="w-full bg-pink-50/40 border border-pink-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brandPink">
+                    </div>
+                    <button type="submit" class="w-full bg-brandPink text-white py-3 rounded-2xl text-xs font-bold hover:bg-pink-600 transition shadow-lg shadow-pink-200 mt-2">Add to Planner</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation Bar (4 Tabs) -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-pink-100 px-6 py-3 flex justify-around items-center z-30 shadow-lg">
+            <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center space-y-1 text-brandPink transition">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[10px] font-bold">Home</span>
+            </button>
+            <button onclick="switchTab('planner')" id="nav-planner" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-slate-600 transition">
+                <i class="fa-solid fa-calendar-days text-base"></i>
+                <span class="text-[10px] font-semibold">Planner</span>
+            </button>
+            <button onclick="switchTab('mylife')" id="nav-mylife" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-slate-600 transition">
+                <i class="fa-solid fa-heart text-base"></i>
+                <span class="text-[10px] font-semibold">My Life</span>
+            </button>
+            <button onclick="switchTab('me')" id="nav-me" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-slate-600 transition">
+                <i class="fa-solid fa-user text-base"></i>
+                <span class="text-[10px] font-semibold">Me</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        let appState = {
+            isLocked: false,
+            pin: "1234",
+            currentPinInput: "",
+            events: [
+                { id: 1, title: "Tokyo Dome Concert", date: "2026-10-03", category: "Concert", location: "Tokyo, Japan" },
+                { id: 2, title: "Fan Club Presale Open", date: "2026-08-15", category: "Ticket Sale", location: "Online" }
+            ],
+            diary: [
+                { id: 1, title: "Ticket Success!", text: "Waited in queue for 2 hours, successfully secured Row 12!", date: "Sep 28, 2026" }
+            ],
+            expenses: [
+                { id: 1, name: "VIP Concert Ticket", amount: 250.00, category: "Tickets" },
+                { id: 2, name: "Official Lightstick", amount: 65.00, category: "Merch" }
+            ]
+        };
+
+        function loadState() {
+            const saved = localStorage.getItem('onlyi_macaron_state');
+            if (saved) {
+                try { appState = JSON.parse(saved); } catch (e) {}
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('onlyi_macaron_state', JSON.stringify(appState));
+        }
+
+        function updateClock() {
+            document.getElementById('current-time').innerText = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function updateCountdown() {
+            const diff = new Date('2026-10-03T18:00:00') - new Date();
+            if (diff <= 0) return;
+            document.getElementById('cd-days').innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            document.getElementById('cd-hours').innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+            document.getElementById('cd-mins').innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+            document.getElementById('cd-secs').innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            ['home', 'planner', 'mylife', 'me'].forEach(id => {
+                const btn = document.getElementById(`nav-${id}`);
+                btn.className = "flex flex-col items-center space-y-1 text-slate-400 hover:text-slate-600 transition";
+                btn.querySelector('span').className = "text-[10px] font-semibold";
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.className = "flex flex-col items-center space-y-1 text-brandPink transition";
+            activeBtn.querySelector('span').className = "text-[10px] font-bold";
+
+            if (tabId === 'planner') renderEvents();
+            if (tabId === 'mylife') { renderDiary(); renderExpenses(); }
+            if (tabId === 'me') updateProfileStats();
+        }
+
+        function checkLockStatus() {
+            const modal = document.getElementById('pin-modal');
+            const lockIcon = document.getElementById('lock-icon');
+            if (appState.isLocked) {
+                modal.classList.remove('hidden');
+                lockIcon.className = "fa-solid fa-lock text-brandPink";
+            } else {
+                modal.classList.add('hidden');
+                lockIcon.className = "fa-solid fa-lock-open text-emerald-500";
+            }
+        }
+
+        function toggleLockState() {
+            appState.isLocked = !appState.isLocked;
+            saveState();
+            checkLockStatus();
+            updateProfileStats();
+        }
+
+        function pressPin(digit) {
+            if (appState.currentPinInput.length < 4) {
+                appState.currentPinInput += digit;
+                updatePinDots();
+            }
+        }
+
+        function clearPin() {
+            appState.currentPinInput = "";
+            updatePinDots();
+            document.getElementById('pin-error').innerText = "";
+        }
+
+        function updatePinDots() {
+            document.querySelectorAll('.pin-dot').forEach((dot, index) => {
+                dot.className = index < appState.currentPinInput.length ? 
+                    "w-4 h-4 rounded-full bg-brandPink border-2 border-brandPink pin-dot" : 
+                    "w-4 h-4 rounded-full border-2 border-slate-300 pin-dot";
+            });
+        }
+
+        function submitPin() {
+            if (appState.currentPinInput === appState.pin) {
+                appState.isLocked = false;
+                appState.currentPinInput = "";
+                updatePinDots();
+                checkLockStatus();
+                updateProfileStats();
+            } else {
+                document.getElementById('pin-error').innerText = "Incorrect PIN. Try 1234";
+                appState.currentPinInput = "";
+                updatePinDots();
+            }
+        }
+
+        document.getElementById('lock-btn').addEventListener('click', () => {
+            appState.isLocked = true;
+            checkLockStatus();
+        });
+
+        function openEventModal() { document.getElementById('event-modal').classList.remove('hidden'); }
+        function closeEventModal() { document.getElementById('event-modal').classList.add('hidden'); }
+
+        function saveNewEvent(e) {
+            e.preventDefault();
+            appState.events.push({
+                id: Date.now(),
+                title: document.getElementById('new-event-title').value,
+                date: document.getElementById('new-event-date').value,
+                category: document.getElementById('new-event-category').value,
+                location: document.getElementById('new-event-location').value
+            });
+            saveState();
+            closeEventModal();
+            renderEvents();
+            updateProfileStats();
+            document.getElementById('add-event-form').reset();
+        }
+
+        function deleteEvent(id) {
+            appState.events = appState.events.filter(ev => ev.id !== id);
+            saveState();
+            renderEvents();
+            updateProfileStats();
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('events-timeline');
+            document.getElementById('stat-events-count').innerText = appState.events.length;
+            if (appState.events.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs">No events scheduled.</div>`;
+                return;
+            }
+            container.innerHTML = appState.events.map(ev => `
+                <div class="bg-white p-4 rounded-3xl shadow-sm border border-pink-100 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-100 text-brandPink flex flex-col items-center justify-center font-bold shrink-0">
+                            <span class="text-[10px] uppercase">${new Date(ev.date).toLocaleString('en', { month: 'short' })}</span>
+                            <span class="text-sm">${new Date(ev.date).getDate()}</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-semibold bg-purple-100 text-brandPurple px-2 py-0.5 rounded-full">${ev.category}</span>
+                            <h4 class="text-xs font-bold text-slate-800 mt-1">${ev.title}</h4>
+                            <p class="text-[10px] text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>${ev.location}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteEvent(${ev.id})" class="w-8 h-8 rounded-xl bg-pink-50 text-slate-400 hover:text-red-500 transition flex items-center justify-center">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function switchMyLifeSubTab(sub) {
+            if (sub === 'diary') {
+                document.getElementById('subtab-diary').classList.remove('hidden');
+                document.getElementById('subtab-spending').classList.add('hidden');
+                document.getElementById('subtab-diary-btn').className = "flex-1 py-2 text-xs font-bold rounded-xl bg-white text-slate-800 shadow-sm transition";
+                document.getElementById('subtab-spending-btn').className = "flex-1 py-2 text-xs font-bold rounded-xl text-slate-500 transition";
+            } else {
+                document.getElementById('subtab-diary').classList.add('hidden');
+                document.getElementById('subtab-spending').classList.remove('hidden');
+                document.getElementById('subtab-spending-btn').className = "flex-1 py-2 text-xs font-bold rounded-xl bg-white text-slate-800 shadow-sm transition";
+                document.getElementById('subtab-diary-btn').className = "flex-1 py-2 text-xs font-bold rounded-xl text-slate-500 transition";
+            }
+        }
+
+        function addDiaryEntry(e) {
+            e.preventDefault();
+            appState.diary.unshift({
+                id: Date.now(),
+                title: document.getElementById('diary-title').value,
+                text: document.getElementById('diary-text').value,
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            });
+            saveState();
+            renderDiary();
+            updateProfileStats();
+            document.getElementById('diary-form').reset();
+        }
+
+        function deleteDiary(id) {
+            appState.diary = appState.diary.filter(d => d.id !== id);
+            saveState();
+            renderDiary();
+            updateProfileStats();
+        }
+
+        function renderDiary() {
+            const container = document.getElementById('diary-list');
+            if (appState.diary.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">No diary entries yet.</div>`;
+                return;
+            }
+            container.innerHTML = appState.diary.map(entry => `
+                <div class="bg-white p-4 rounded-3xl shadow-sm border border-pink-100 space-y-2">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] text-slate-400">${entry.date}</span>
+                            <h4 class="text-xs font-bold text-slate-800">${entry.title}</h4>
+                        </div>
+                        <button onclick="deleteDiary(${entry.id})" class="text-slate-300 hover:text-red-500 transition text-xs">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${entry.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function addExpenseItem(e) {
+            e.preventDefault();
+            appState.expenses.push({
+                id: Date.now(),
+                name: document.getElementById('expense-name').value,
+                amount: parseFloat(document.getElementById('expense-amount').value),
+                category: document.getElementById('expense-category').value
+            });
+            saveState();
+            renderExpenses();
+            updateProfileStats();
+            document.getElementById('expense-form').reset();
+        }
+
+        function deleteExpense(id) {
+            appState.expenses = appState.expenses.filter(ex => ex.id !== id);
+            saveState();
+            renderExpenses();
+            updateProfileStats();
+        }
+
+        function renderExpenses() {
+            const container = document.getElementById('expense-list');
+            const totalSum = appState.expenses.reduce((acc, curr) => acc + curr.amount, 0);
+            document.getElementById('total-spending-display').innerText = `$${totalSum.toFixed(2)}`;
+            document.getElementById('stat-spent-sum').innerText = `$${totalSum.toFixed(0)}`;
+
+            if (appState.expenses.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No expenses logged.</div>`;
+                return;
+            }
+
+            container.innerHTML = appState.expenses.map(ex => `
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-purple-100 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xs font-bold">
+                            <i class="fa-solid fa-tag"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-800">${ex.name}</h4>
+                            <span class="text-[10px] text-slate-400">${ex.category}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xs font-extrabold text-slate-800">-$${ex.amount.toFixed(2)}</span>
+                        <button onclick="deleteExpense(${ex.id})" class="text-slate-300 hover:text-red-500 transition text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateProfileStats() {
+            document.getElementById('me-events-count').innerText = appState.events.length;
+            document.getElementById('me-diary-count').innerText = appState.diary.length;
+            const totalSpent = appState.expenses.reduce((acc, curr) => acc + curr.amount, 0);
+            document.getElementById('me-spent-count').innerText = `$${totalSpent.toFixed(0)}`;
+        }
+
+        function resetAppData() {
+            localStorage.removeItem('onlyi_macaron_state');
+            location.reload();
+        }
+
+        loadState();
+        checkLockStatus();
+        renderEvents();
+        renderDiary();
+        renderExpenses();
+        updateProfileStats();
+    </script>
+</body>
+</html>
